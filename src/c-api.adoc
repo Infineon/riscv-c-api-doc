@@ -591,6 +591,24 @@ RISC-V intrinsics examples:
 vint8m1_t __riscv_vadd_vv_i8m1(vint8m1_t vs2, vint8m1_t vs1, size_t vl); // vadd.vv vd, vs2, vs1
 ----
 
+=== General Intrinsics
+
+These function are available for all RISC-V architectures.
+In order to access the general intrinsics, it is necessary to include `riscv_intrinsics.h`
+
+.Scalar Bit Manipulation Extension Intrinsics
+[cols="50,15,~"]
+|===
+|*Prototype*                                                               |*Instruction*               |*Notes*
+|`+void __riscv_nop(void);+` | `nop` |
+|`+void __riscv_fence(void);+` | `fence iorw, iorw` |
+|`+void __riscv_ecall(void);+` | `ecall` |
+|`+void __riscv_ebreak(void);+` | `ebreak` |
+|`+void __riscv_wfi(void);+` | `wfi` |
+|`+void __riscv_mret(void);+`| `mret` |
+|`+void __riscv_sret(void);+`| `sret` |
+|===
+
 === NTLH Intrinsics
 
 
@@ -833,6 +851,40 @@ Sign extension of 32-bit values on RV64 is not reflected in the interface.
 
 |`+uint64_t __riscv_moprr_64(uint64_t rs1, uint64_t rs2, const int n);+`|`mop.rr.[n]`  |Zimop (RV64) |`n`=[0..7]
 |===
+
+=== Control and Status Register Extension Intrinsics
+
+The functions are only available if the compiler's `-march` string enables the required ISA extension (`Zicsr`) and header file `riscv_csr.h` is included.
+Depending on compiler support, these intrinsics could be implemented as macro in order to ensure correct expansion at compilation time  with `-O0`.  `CSRW` and related instructions particularly require an immediate operand for the `CSR` address.
+
+.Control and Status Register Extension Intrinsics
+[cols="50,15,~,~"]
+|===
+|*Prototype*                                                               |*Instruction*        |*Extension*         |*Notes*
+|`+unsigned long __riscv_csrr(const int csr);+`|`csrrs rd, csr, x0`|Zicsr| Convenience function to read only CSR value without side effects
+|`+void __riscv_csrw(const int csr, unsigned long value);+`|`csrrw x0, csr, value`|Zicsr| Convenience function to write CSR value without any read
+|`+unsigned long __riscv_csrrw(const int csr, unsigned long value);+`|`csrrw rd, csr, value`|Zicsr|
+|`+unsigned long __riscv_csrrs(const int csr, unsigned long value);+`|`csrrs`|Zicsr|
+|`+unsigned long __riscv_csrrc(const int csr, unsigned long value);+`|`csrrc`|Zicsr|
+|`+uint32_t __riscv_gethartid(void);+`|`csrr rd, mhartid`|Zicsr| Convenience function to read the hart ID
+|`+unsigned long	__riscv_enable_mie(uint32_t intnum);+`|`csrrs rd, mie, (1 << intnum)`|Zicsr| Convenience function to enable machine interrupt for the specified interrupt number
+|`+unsigned long __riscv_disable_mie(uint32_t intnum);+`|`csrrc rd, mie, (1 << intnum)`|Zicsr| Convenience function to disable machine interrupt for the specified interrupt number
+|`+unsigned long	__riscv_enable_sie(uint32_t intnum);+`|`csrrs rd, sie, (1 << intnum)`|Zicsr| Convenience function to enable supervisor interrupt for the specified interrupt number
+|`+unsigned long __riscv_disable_sie(uint32_t intnum);+`|`csrrc rd, sie, (1 << intnum)`|Zicsr| Convenience function to disable supervisor interrupt for the specified interrupt number
+
+|===
+
+=== Instruction-Fetch Fence Extension Intrinsics
+
+The functions are only available if the compiler's `-march` string enables the required ISA extension (`Zifencei`) and header file `riscv_ifencei.h` is included.
+
+.Instruction-Fetch Fence Intrinsics
+[cols="50,15,~,~"]
+|===
+|*Prototype*       |*Instruction*        |*Extension*         |*Notes*
+|`+void __riscv_fence_i(void);+`|`fence.i`|Zifencei|
+|===
+
 
 === V and Zv* Extension Intrinsics
 
